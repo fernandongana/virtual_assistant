@@ -61,7 +61,7 @@ export class VisitaRepository {
                     funcionario: true,
                     setor: true,
                 },
-                orderBy: { dataAgendada: 'desc' },
+                orderBy: { dataEntrada: 'desc' },
             }),
             this.prisma.visita.count({ where }),
         ]);
