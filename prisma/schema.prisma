@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  createdAt DateTime @default(now())
+}
+
+model Visitante {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  telefone  String?
+  visits    Visita[]
+  createdAt DateTime @default(now())
+}
+
+model Funcionario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  cargo     String
+  setorId   Int
+  setor     Setor    @relation(fields: [setorId], references: [id])
+  visits    Visita[]
+}
+
+model Setor {
+  id          Int           @id @default(autoincrement())
+  nome        String
+  sigla       String
+  descricao   String?
+  funcionarios Funcionario[]
+  visits      Visita[]
+}
+
+model Visita {
+  id            Int         @id @default(autoincrement())
+  dataEntrada   DateTime?
+  status        VisitaStatus @default(AGENDADA)
+  motivo        String
+  visitanteId   Int
+  visitante     Visitante   @relation(fields: [visitanteId], references: [id])
+  funcionarioId Int
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+  setorId       Int
+  setor         Setor       @relation(fields: [setorId], references: [id])
+  createdAt     DateTime    @default(now())
+}
+
+enum VisitaStatus {
+  AGENDADA
+  EM_ANDAMENTO
+  FINALIZADA
+  CANCELADA
+}
